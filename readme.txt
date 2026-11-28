@@ -9,58 +9,50 @@ Stable tag: 1.1.2
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
-Create branded short links on your WordPress site. Group links, count clicks, and export published links to CSV.
+Create branded short links on your WordPress site. Group them, track clicks, and export published links to CSV.
 
 == Description ==
 
-Create short links for affiliate URLs, campaigns, and resources you share often. Open **CleanLinks** in your WordPress dashboard to add and manage links on your site's domain.
+Turn long affiliate links, campaign URLs, and frequently shared resources into short links on your own domain. Open **CleanLinks** in the WordPress dashboard, add a destination URL, then publish and copy your short link.
 
-= Key Features =
+= What you can do =
 
-- **Groups:** Organize related links together.
-- **Click counts:** View total clicks for each published link in the links list.
-- **CSV export:** Download published links from **CleanLinks > Export**.
-- **Nofollow:** Optionally send an `X-Robots-Tag: nofollow` header with a redirect.
+* **Organize links:** Use groups to keep related links together.
+* **Track clicks:** See the total clicks for each published link.
+* **Export a CSV:** Download published link IDs, titles, short URLs, and destinations.
+* **Set nofollow:** Optionally send an `X-Robots-Tag: nofollow` header with a redirect.
 
-= Minimum Requirements =
+== Installation ==
 
-- WordPress 5.5 or higher
-- PHP 8.1 or higher
-
-= Automatic Installation =
-
-1. Go to your WordPress dashboard.
-2. Navigate to Plugins → Add New.
-3. Search for "CleanLinks".
-4. Click "Install Now" and activate.
-
-= Manual Installation =
-
-1. Download the CleanLinks plugin.
-2. Upload it to your `/wp-content/plugins/` directory via FTP or File Manager.
-3. Activate CleanLinks from the "Plugins" screen in your WordPress dashboard.
-4. Open **CleanLinks** in your WordPress dashboard.
+1. In WordPress, go to **Plugins > Add New Plugin** and search for **CleanLinks**. If you downloaded the ZIP, choose **Upload Plugin** instead.
+2. Install and activate CleanLinks.
+3. Open **CleanLinks**, add a destination, then publish and copy your short link.
 
 == Frequently Asked Questions ==
 
 = How do I export my links? =
-Go to **CleanLinks > Export** to download a CSV of published links. The file includes each link's ID, title, short URL, and destination URL. It does not include click counts.
+
+Go to **CleanLinks > Export** for a CSV of published links. The CSV does not include click counts, drafts, or settings. CleanLinks links and groups are not included in **Tools > Export**.
 
 = Does CleanLinks support affiliate links? =
-Yes. Add your affiliate URL, including its query parameters, as the destination for a short link.
+
+Yes. Paste the full affiliate URL, including its query parameters, into the destination field.
 
 = What happens when someone follows a short link? =
-A published link with a destination sends a permanent (301) redirect. If a published link has no destination, it sends a temporary (302) redirect to your homepage.
+
+A published CleanLinks link with a destination sends a permanent (301) redirect. If the published link has no destination, it sends a temporary (302) redirect to your homepage.
+
+= What happens if I deactivate or delete CleanLinks? =
+
+Deactivating the plugin keeps your data. Deleting it through WordPress removes CleanLinks links, groups, and settings for the current site. Back up your WordPress database before deleting if you may need to restore that data. The published-links CSV is not a full backup.
 
 == Changelog ==
 
 = 1.1.2 =
-* Remove current-site CleanLinks links, groups, and settings when the plugin is deleted.
-* See the saved destination, publication status, and total clicks in the link editor. Copy the short URL after publishing.
-* See whether copying a short URL succeeded or failed.
-* Preserve encoded characters and repeated query parameters in redirect destinations.
-* Keep the saved destination when WordPress rejects a URL edit.
-* Exclude CleanLinks links and groups from Tools > Export. Published links are still available as CSV from CleanLinks > Export.
+* See the saved destination, publication status, and click total in the link editor. Copy a published link and see whether it was copied.
+* Preserve encoded characters and repeated query parameters when redirecting. Keep the previous destination if an edit is rejected.
+* Keep CleanLinks links and groups out of WordPress **Tools > Export**. Download published links from **CleanLinks > Export**.
+* Remove CleanLinks links, groups, and settings for the current site when the plugin is deleted. Deactivating it does not delete the data.
 
 = 1.1.1 =
 * **Security Improvements:** Neutralize spreadsheet formula-leading values in CSV exports and remediate Composer development-tool security advisories.
@@ -93,7 +85,7 @@ A published link with a destination sends a permanent (301) redirect. If a publi
 == Upgrade Notice ==
 
 = 1.1.2 =
-WordPress Tools > Export no longer includes CleanLinks links or groups. Use the CleanLinks Export tool for a CSV of published links.
+Use **CleanLinks > Export** for a CSV of published links. Back up the database before deleting CleanLinks if you want to keep its data.
 
 = 1.1.0 =
 Click tracking now records redirects only for published CleanLinks; draft and non-public links continue to avoid analytics side effects.
