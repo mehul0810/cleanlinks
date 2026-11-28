@@ -3,7 +3,7 @@ Contributors: mehul0810, ankur0812
 Tags: link cloaking, link branding, affiliate links, link shortener, redirect manager
 Donate link: https://www.buymeacoffee.com/mehulgohil
 Requires at least: 5.5
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.1
 Stable tag: 1.1.2
 License: GPLv3
@@ -53,6 +53,7 @@ Deactivating the plugin keeps your data. Deleting it through WordPress removes C
 * Preserve encoded characters and repeated query parameters when redirecting. Keep the previous destination if an edit is rejected.
 * Keep CleanLinks links and groups out of WordPress **Tools > Export**. Download published links from **CleanLinks > Export**.
 * Remove CleanLinks links, groups, and settings for the current site when the plugin is deleted. Deactivating it does not delete the data.
+* Tested with WordPress 7.2 RC3.
 
 = 1.1.1 =
 * **Security Improvements:** Neutralize spreadsheet formula-leading values in CSV exports and remediate Composer development-tool security advisories.
