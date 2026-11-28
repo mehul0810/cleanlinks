@@ -11,6 +11,7 @@ namespace MG\CleanLinks\Tests;
 
 use MG\CleanLinks\Admin\ExportCsvSerializer;
 use MG\CleanLinks\Admin\ExportQuery;
+use MG\CleanLinks\Admin\ExportReadException;
 use WP_UnitTestCase;
 
 /**
@@ -191,6 +192,48 @@ class Test_Export extends WP_UnitTestCase {
 		sort( $exported_ids );
 		$this->assertSame( $post_ids, $exported_ids );
 		$this->assertLessThan( 20, $query_count );
+	}
+
+	/**
+	 * A failed second keyset query is not reported as a complete export.
+	 *
+	 * @return void
+	 */
+	public function test_export_reports_database_failure_after_first_page() {
+		global $wpdb;
+
+		$this->factory->post->create_many(
+			ExportQuery::PAGE_SIZE + 1,
+			array(
+				'post_type'   => 'cleanlinks',
+				'post_status' => 'publish',
+			)
+		);
+
+		$batch_reads = 0;
+		$seen        = 0;
+		$fail_second = static function ( $sql ) use ( &$batch_reads, $wpdb ) {
+			$prefix = "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'cleanlinks' AND post_status = 'publish' AND ID > ";
+			if ( str_starts_with( $sql, $prefix ) && 2 === ++$batch_reads ) {
+				return "SELECT cleanlinks_fixture_missing_column FROM {$wpdb->posts}";
+			}
+
+			return $sql;
+		};
+		$previous = $wpdb->suppress_errors();
+		add_filter( 'query', $fail_second );
+		try {
+			foreach ( ( new ExportQuery() )->iterate_rows() as $row ) {
+				++$seen;
+			}
+			$this->fail( 'A failed batch must not be treated as end-of-data.' );
+		} catch ( ExportReadException $exception ) {
+			$this->assertSame( ExportQuery::PAGE_SIZE, $seen );
+			$this->assertSame( 2, $batch_reads );
+		} finally {
+			remove_filter( 'query', $fail_second );
+			$wpdb->suppress_errors( $previous );
+		}
 	}
 
 	/**

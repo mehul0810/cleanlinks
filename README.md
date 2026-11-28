@@ -4,9 +4,9 @@ Contributors: mehul0810, ankur0812
 Tags: link cloaking, link shortener, branded links, affiliate links, url shortener
 Donate link: [Buy Me a Coffee](https://www.buymeacoffee.com/mehulgohil)
 Requires at least: 5.5
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.1.2
+Stable tag: 1.1.3
 License: GPLv3
 License URI: [GPLv3](http://www.gnu.org/licenses/gpl-3.0.html)
 
@@ -81,6 +81,11 @@ Yes, all links use your own site’s domain for maximum trust and branding.
 3. Export to CSV – Download link IDs, titles, short URLs, and destination URLs.
 
 ## Changelog
+
+### 1.1.3
+
+- Report an error instead of downloading an incomplete CSV when a batch of links cannot be read.
+- Tested with WordPress 7.2 RC3.
 
 ### 1.1.2
 

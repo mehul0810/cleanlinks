@@ -328,3 +328,7 @@ msgstr ""
 #: src/Includes/TaxoNomy.php:53
 msgid "Groups"
 msgstr ""
+
+#: src/Admin/Export.php:199
+msgid "Could not read all links for the CSV export. Please try again."
+msgstr ""

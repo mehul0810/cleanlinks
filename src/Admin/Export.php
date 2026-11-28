@@ -161,6 +161,7 @@ class Export {
 
 		$write_succeeded = true;
 		$stream_complete = false;
+		$read_failed     = false;
 		try {
 			$write_succeeded = $this->write_file_contents( $file_handle, $this->serializer->serialize_header() );
 			$rows            = $this->query->iterate_rows();
@@ -184,12 +185,18 @@ class Export {
 			}
 
 			$stream_complete = true;
+		} catch ( ExportReadException $exception ) {
+			$read_failed = true;
 		} finally {
 			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations -- Close the local temporary stream opened above.
 			fclose( $file_handle );
 			if ( ! $stream_complete || ! $write_succeeded ) {
 				$this->cleanup_temp_file( $tmp_file, $wp_filesystem );
 			}
+		}
+
+		if ( $read_failed ) {
+			wp_die( esc_html__( 'Could not read all links for the CSV export. Please try again.', 'cleanlinks' ), esc_html__( 'Error', 'cleanlinks' ), array( 'response' => 500 ) );
 		}
 
 		if ( ! $write_succeeded ) {
