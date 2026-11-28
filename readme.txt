@@ -3,71 +3,60 @@ Contributors: mehul0810, ankur0812
 Tags: link cloaking, link branding, affiliate links, link shortener, redirect manager
 Donate link: https://www.buymeacoffee.com/mehulgohil
 Requires at least: 5.5
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.1.1
+Stable tag: 1.1.3
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
-Create branded short links, manage redirects, cloak affiliate URLs, and export links via CSV – all from your WordPress dashboard.
+Create branded short links on your WordPress site. Group them, track clicks, and export published links to CSV.
 
 == Description ==
 
-**CleanLinks** is your all-in-one solution for creating branded, customizable short links directly within WordPress. Whether you’re managing affiliate campaigns, simplifying external URLs, or just looking for a professional way to share links, CleanLinks makes it easy.
+Turn long affiliate links, campaign URLs, and frequently shared resources into short links on your own domain. Open **CleanLinks** in the WordPress dashboard, add a destination URL, then publish and copy your short link.
 
-Designed to be lightweight yet powerful, CleanLinks lets you create 301 and 302 redirects, track clicks, categorize links, and export all your links to CSV – with a single click.
+= What you can do =
 
-= Key Features =
+* **Organize links:** Use groups to keep related links together.
+* **Track clicks:** See the total clicks for each published link.
+* **Export a CSV:** Download published link IDs, titles, short URLs, and destinations.
+* **Set nofollow:** Optionally send an `X-Robots-Tag: nofollow` header with a redirect.
 
-- **Branded Short Links** – Cloak long URLs under your own domain.
-- **CSV Export Tool** – Export all your links in CSV format with one click for backup or reporting.
-- **Click Tracking** – Optional built-in analytics to track link clicks.
-- **Organize Your Links** – Group links with tags for easy management.
-- **SEO-Friendly** – Compatible with SEO and caching plugins.
-- **Developer Friendly** – Built using WordPress standards with hooks/filters.
+== Installation ==
 
-= Minimum Requirements =
-
-- WordPress 5.5 or higher
-- PHP 8.0 or higher
-- MySQL 5.5 or higher
-
-= Automatic Installation =
-
-1. Go to your WordPress dashboard.
-2. Navigate to Plugins → Add New.
-3. Search for "CleanLinks".
-4. Click "Install Now" and activate.
-
-= Manual Installation =
-
-1. Download the CleanLinks plugin.
-2. Upload it to your `/wp-content/plugins/` directory via FTP or File Manager.
-3. Activate CleanLinks from the "Plugins" screen in your WordPress dashboard.
-4. Navigate to **CleanLinks** menu to start managing your branded links.
+1. In WordPress, go to **Plugins > Add New Plugin** and search for **CleanLinks**. If you downloaded the ZIP, choose **Upload Plugin** instead.
+2. Install and activate CleanLinks.
+3. Open **CleanLinks**, add a destination, then publish and copy your short link.
 
 == Frequently Asked Questions ==
 
-= Can I export all my links? =
-Yes! CleanLinks includes a simple Export tool that lets you download all your links in CSV format with a single click.
+= How do I export my links? =
+
+Go to **CleanLinks > Export** for a CSV of published links. The CSV does not include click counts, drafts, or settings. CleanLinks links and groups are not included in **Tools > Export**.
 
 = Does CleanLinks support affiliate links? =
-Absolutely. You can cloak affiliate links using 301 or 302 redirects and group them with tags for easy management.
 
-= Can I track clicks on my links? =
-Yes. Click tracking is available per link.
+Yes. Paste the full affiliate URL, including its query parameters, into the destination field.
 
-= Is it compatible with caching and SEO plugins? =
-Yes, CleanLinks is fully compatible with popular caching and SEO plugins.
+= What happens when someone follows a short link? =
 
-== Screenshots ==
+A published CleanLinks link with a destination sends a permanent (301) redirect. If the published link has no destination, it sends a temporary (302) redirect to your homepage.
 
-1. Admin interface showing branded link management.
-2. Redirect settings with 301/302 options.
-3. Export tool with one-click CSV export.
-4. Analytics and click tracking interface.
+= What happens if I deactivate or delete CleanLinks? =
+
+Deactivating the plugin keeps your data. Deleting it through WordPress removes CleanLinks links, groups, and settings for the current site. Back up your WordPress database before deleting if you may need to restore that data. The published-links CSV is not a full backup.
 
 == Changelog ==
+
+= 1.1.3 =
+* Report an error instead of downloading an incomplete CSV when a batch of links cannot be read.
+* Tested with WordPress 7.2 RC3.
+
+= 1.1.2 =
+* See the saved destination, publication status, and click total in the link editor. Copy a published link and see whether it was copied.
+* Preserve encoded characters and repeated query parameters when redirecting. Keep the previous destination if an edit is rejected.
+* Keep CleanLinks links and groups out of WordPress **Tools > Export**. Download published links from **CleanLinks > Export**.
+* Remove CleanLinks links, groups, and settings for the current site when the plugin is deleted. Deactivating it does not delete the data.
 
 = 1.1.1 =
 * **Security Improvements:** Neutralize spreadsheet formula-leading values in CSV exports and remediate Composer development-tool security advisories.
@@ -98,6 +87,9 @@ Yes, CleanLinks is fully compatible with popular caching and SEO plugins.
 * Lightweight and SEO-friendly.
 
 == Upgrade Notice ==
+
+= 1.1.2 =
+Use **CleanLinks > Export** for a CSV of published links. Back up the database before deleting CleanLinks if you want to keep its data.
 
 = 1.1.0 =
 Click tracking now records redirects only for published CleanLinks; draft and non-public links continue to avoid analytics side effects.
