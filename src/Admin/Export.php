@@ -75,6 +75,8 @@ class Export {
 		}
 
 		$in_wxr_export = false;
+		// Core exposes no hook to detect its running WXR exporter, so the call stack is inspected. Arguments are discarded via DEBUG_BACKTRACE_IGNORE_ARGS.
+		// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_debug_backtrace -- Used to detect the active core WXR export, not for debugging output.
 		foreach ( debug_backtrace( DEBUG_BACKTRACE_IGNORE_ARGS ) as $frame ) {
 			if ( 'export_wp' === $frame['function'] && empty( $frame['class'] ) ) {
 				$in_wxr_export = true;
@@ -152,7 +154,7 @@ class Export {
 		}
 
 		// Use a native stream so the complete export is not held in memory.
-		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations -- wp_tempnam() provides a local temporary path.
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- wp_tempnam() provides a local temporary path streamed to avoid loading the whole export in memory.
 		$file_handle = fopen( $tmp_file, 'wb' );
 		if ( false === $file_handle ) {
 			$this->cleanup_temp_file( $tmp_file, $wp_filesystem );
@@ -188,7 +190,7 @@ class Export {
 		} catch ( ExportReadException $exception ) {
 			$read_failed = true;
 		} finally {
-			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations -- Close the local temporary stream opened above.
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Close the local temporary stream opened above.
 			fclose( $file_handle );
 			if ( ! $stream_complete || ! $write_succeeded ) {
 				$this->cleanup_temp_file( $tmp_file, $wp_filesystem );
@@ -206,7 +208,7 @@ class Export {
 		header( 'Content-Type: text/csv; charset=utf-8' );
 		header( 'Content-Disposition: attachment; filename=export_cleanlink.csv' );
 
-		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations -- Stream the local temporary file without duplicating it in memory.
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_readfile -- Stream the local temporary file without duplicating it in memory.
 		if ( false === readfile( $tmp_file ) ) {
 			$this->cleanup_temp_file( $tmp_file, $wp_filesystem );
 			wp_die( esc_html__( 'Could not read CSV file.', 'cleanlinks' ), esc_html__( 'Error', 'cleanlinks' ), array( 'response' => 500 ) );
@@ -232,7 +234,7 @@ class Export {
 		$offset = 0;
 
 		while ( $offset < $length ) {
-			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations -- Write to the local temporary stream.
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- Write to the local temporary stream.
 			$written = fwrite( $handle, substr( $contents, $offset ) );
 			if ( false === $written || 0 === $written ) {
 				return false;
@@ -260,7 +262,7 @@ class Export {
 		// wp_tempnam() creates a local file even when the configured filesystem is remote.
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations -- Fallback cleanup for the local temporary file.
 		if ( is_file( $tmp_file ) ) {
-			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations -- Fallback cleanup for the local temporary file.
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink -- Fallback cleanup for the local temporary file wp_tempnam() created outside the configured filesystem.
 			unlink( $tmp_file );
 		}
 	}
