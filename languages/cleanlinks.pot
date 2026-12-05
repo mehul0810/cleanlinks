@@ -32,6 +32,13 @@ msgstr ""
 msgid "Viewed:"
 msgstr ""
 
+#. translators: %s: number of times the link has been viewed.
+#: src/Admin/Actions.php:229
+msgid "%s time"
+msgid_plural "%s times"
+msgstr[0] ""
+msgstr[1] ""
+
 #: src/Admin/Export.php:109
 msgid "Security check failed."
 msgstr ""

@@ -223,10 +223,11 @@ class Actions {
 			<?php esc_html_e( 'Viewed:', 'cleanlinks' ); ?>
 			<span class="cleanlinks--view-times">
 				<?php
-				/* translators: 1. Access Count */
-				echo sprintf(
-					'%1$s times',
-					absint( $count )
+				$count = (int) $count;
+				printf(
+					/* translators: %s: number of times the link has been viewed. */
+					esc_html( _n( '%s time', '%s times', $count, 'cleanlinks' ) ),
+					esc_html( number_format_i18n( $count ) )
 				);
 				?>
 			</span>
