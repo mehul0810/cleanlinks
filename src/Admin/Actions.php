@@ -18,6 +18,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Registers the CleanLinks admin UI: assets, export page, list columns and the submit-box click count.
+ *
+ * @since 1.0.0
+ */
 class Actions {
 	/**
 	 * Export service used by the export admin page.
@@ -32,6 +37,7 @@ class Actions {
 	 * @since  1.0.0
 	 * @access public
 	 *
+	 * @param Export $export Export service used by the export admin page.
 	 * @return void
 	 */
 	public function __construct( Export $export ) {
@@ -63,7 +69,6 @@ class Actions {
 			array( $this, 'render_export_page' ),
 			5
 		);
-
 	}
 
 	/**
@@ -75,7 +80,7 @@ class Actions {
 	 * @return mixed
 	 */
 	public function render_export_page() {
-		// check user capabilities
+		// Check user capabilities.
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
@@ -102,7 +107,7 @@ class Actions {
 	 *
 	 * @return void
 	 */
-	public function register_assets($hook) {
+	public function register_assets( $hook ) {
 		$screen = get_current_screen();
 		if ( ! isset( $screen->post_type ) || 'cleanlinks' !== $screen->post_type ) {
 			return;
@@ -115,16 +120,16 @@ class Actions {
 			CLEANLINKS_VERSION
 		);
 
-		// Properly register the script first
+		// Properly register the script first.
 		wp_register_script(
 			'cleanlink-admin',
 			CLEANLINKS_PLUGIN_URL . 'dist/admin.js',
-			array(), // dependencies
+			array(), // Dependencies.
 			CLEANLINKS_VERSION,
-			true // in footer
+			true // In footer.
 		);
 
-		// Enqueue it
+		// Enqueue it.
 		wp_enqueue_script( 'cleanlink-admin' );
 	}
 
@@ -138,7 +143,7 @@ class Actions {
 	 */
 	public function add_module_type_to_script( $tag, $handle, $src ) {
 		if ( 'cleanlink-admin' === (string) $handle ) {
-			// Add type="module" to the existing tag instead of replacing it
+			// Add type="module" to the existing tag instead of replacing it.
 			return str_replace( '<script ', '<script type="module" ', $tag );
 		}
 		return $tag;
@@ -150,10 +155,10 @@ class Actions {
 	 * @since  1.0.0
 	 * @access public
 	 *
-	 * @param string $column_name The name of the column to display.
-	 * @param int $post_id The ID of the current post.
+	 * @param string $column  The name of the column to display.
+	 * @param int    $post_id The ID of the current post.
 	 *
-	 * @return mixed
+	 * @return void
 	 */
 	public function register_custom_columns( $column, $post_id ) {
 		switch ( $column ) {
@@ -164,11 +169,11 @@ class Actions {
 				<button
 					type="button"
 					class="button cleanlinks--copy-button"
-					aria-label="<?php echo esc_attr($permalink); ?>"
+					aria-label="<?php echo esc_attr( $permalink ); ?>"
 					data-default-text="<?php echo esc_attr( $default_text ); ?>"
 					data-copied-text="<?php echo esc_attr__( 'Copied!', 'cleanlinks' ); ?>"
 					data-copy-failed-text="<?php echo esc_attr__( 'Copy failed', 'cleanlinks' ); ?>"
-					data-url="<?php echo esc_url($permalink); ?>"
+					data-url="<?php echo esc_url( $permalink ); ?>"
 				>
 					<span class="dashicons dashicons-admin-page"></span>
 					<span class="cleanlinks--copy-button-text"><?php echo esc_html( $default_text ); ?></span>
@@ -188,8 +193,8 @@ class Actions {
 				break;
 
 			case 'total_clicks':
-				$post_status = get_post_status ( $post_id );
-				$total_clicks = ( $post_status != 'publish' ) ? 0 : Helpers::get_total_access_count( $post_id );
+				$post_status  = get_post_status( $post_id );
+				$total_clicks = ( 'publish' !== $post_status ) ? 0 : Helpers::get_total_access_count( $post_id );
 
 				// Display Total Clicks.
 				echo absint( $total_clicks );
@@ -203,6 +208,7 @@ class Actions {
 	 * @since  1.0.0
 	 * @access public
 	 *
+	 * @param WP_Post $post The post currently being edited.
 	 * @return void
 	 */
 	public function before_preview_changes( $post ) {
@@ -212,7 +218,7 @@ class Actions {
 		}
 
 		// Bailout, if the post is in draft or auto-draft.
-		if ( in_array( $post->post_status, [ 'draft', 'auto-draft' ], true ) ) {
+		if ( in_array( $post->post_status, array( 'draft', 'auto-draft' ), true ) ) {
 			return;
 		}
 
@@ -224,7 +230,7 @@ class Actions {
 			<span class="cleanlinks--view-times">
 				<?php
 				/* translators: 1. Access Count */
-				echo sprintf(
+				printf(
 					'%1$s times',
 					absint( $count )
 				);
@@ -233,5 +239,4 @@ class Actions {
 		</div>
 		<?php
 	}
-
 }

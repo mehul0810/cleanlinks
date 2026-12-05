@@ -1,7 +1,11 @@
 <?php
 /**
- *  Bailout, if accessed directly
+ * CleanLinks plugin constants.
+ *
+ * @package CleanLinks
  */
+
+// Bailout, if accessed directly.
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }

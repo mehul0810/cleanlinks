@@ -14,6 +14,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Reserves the public-facing filter surface for CleanLinks.
+ *
+ * @since 1.0.0
+ */
 class Filters {
 	/**
 	 * Initialize the class.

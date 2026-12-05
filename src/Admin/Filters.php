@@ -16,6 +16,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Registers CleanLinks admin-side filters: footer text, action links and list columns.
+ *
+ * @since 1.0.0
+ */
 class Filters {
 	/**
 	 * Initialize the class.
@@ -44,8 +49,7 @@ class Filters {
 	public function add_admin_footer_text( $footer_text ) {
 		$current_screen = get_current_screen();
 
-		if ( isset( $current_screen->post_type ) && $current_screen->post_type === 'cleanlinks' ) {
-
+		if ( isset( $current_screen->post_type ) && 'cleanlinks' === $current_screen->post_type ) {
 			return sprintf(
 				/* translators: %s: Link to 5 star rating */
 				__( 'If you like <strong>CleanLinks</strong> please leave us a %s rating. It takes a minute and helps a lot. Thanks in advance!', 'cleanlinks' ),
@@ -68,15 +72,15 @@ class Filters {
 	 * @return array List of modified plugin action links.
 	 */
 	public function add_plugin_action_links( $links, $file ) {
-		if ( $file === CLEANLINKS_PLUGIN_BASENAME ) {
-			$manage_link = [
+		if ( CLEANLINKS_PLUGIN_BASENAME === $file ) {
+			$manage_link = array(
 				'manage_links' => sprintf(
 					'<a href="%s">%s</a>',
 					esc_url( admin_url( 'edit.php?post_type=cleanlinks' ) ),
 					esc_html__( 'Manage Links', 'cleanlinks' )
 				),
-			];
-			// Prepend the manage link before other links (like Deactivate)
+			);
+			// Prepend the manage link before other links (like Deactivate).
 			$links = array_merge( $manage_link, $links );
 		}
 
@@ -92,12 +96,12 @@ class Filters {
 	public function add_custom_columns_to_cleanlinks( $columns ) {
 
 		$columns = array(
-			'cb'                   => '<input type="checkbox" />',
-			'title'                => esc_html__( 'Title', 'cleanlinks' ),
+			'cb'                  => '<input type="checkbox" />',
+			'title'               => esc_html__( 'Title', 'cleanlinks' ),
 			'cleanlink_permalink' => esc_html__( 'Permalink', 'cleanlinks' ),
-			'redirect_to'          => esc_html__( 'Redirect To', 'cleanlinks' ),
-			'total_clicks'         => esc_html__( 'Total Clicks', 'cleanlinks' ),
-			'date'                 => esc_html__( 'Date', 'cleanlinks' ),
+			'redirect_to'         => esc_html__( 'Redirect To', 'cleanlinks' ),
+			'total_clicks'        => esc_html__( 'Total Clicks', 'cleanlinks' ),
+			'date'                => esc_html__( 'Date', 'cleanlinks' ),
 		);
 
 		return $columns;

@@ -13,6 +13,8 @@
  * License: GPLv3
  * License URI: http://www.gnu.org/licenses/gpl-3.0.html
  *
+ * @package CleanLinks
+ *
  * CleanLinks is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -39,7 +41,6 @@
  *
  * CleanLinks would not have been possible without the tireless efforts of WordPress and the surrounding Open Source projects
  * and their talented developers. Thank you all for your contribution to WordPress.
- *
  */
 
 namespace MG\CleanLinks;

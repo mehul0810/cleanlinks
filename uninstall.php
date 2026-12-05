@@ -1,5 +1,9 @@
 <?php
-/** CleanLinks uninstall entry point. */
+/**
+ * CleanLinks uninstall entry point.
+ *
+ * @package CleanLinks
+ */
 
 if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) || WP_UNINSTALL_PLUGIN !== plugin_basename( __DIR__ . '/cleanlinks.php' ) ) {
 	exit;
