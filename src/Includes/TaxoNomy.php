@@ -14,6 +14,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Registers the CleanLinks "Groups" taxonomy.
+ *
+ * @since 1.0.0
+ */
 class TaxoNomy {
 	/**
 	 * Initiate Taxonomy.
@@ -64,7 +69,7 @@ class TaxoNomy {
 	 */
 	public function get_args() {
 		return array(
-			'hierarchical'       => false, // Set to true if you want hierarchical groups like categories
+			'hierarchical'       => false, // Set to true if you want hierarchical groups like categories.
 			'labels'             => $this->get_labels(),
 			'public'             => true,
 			'show_ui'            => true,

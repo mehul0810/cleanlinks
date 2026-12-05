@@ -98,7 +98,7 @@ class AccessCounter {
 		}
 
 		$access_count = get_post_meta( $post_id, self::COUNT_META_KEY, true );
-		$count        = $access_count ?: 0;
+		$count        = $access_count ? $access_count : 0;
 		wp_cache_set( $cache_key, $count, '', HOUR_IN_SECONDS );
 
 		return $count;
@@ -283,7 +283,7 @@ class AccessCounter {
 	private function execute_atomic_count_update( $post_id ) {
 		global $wpdb;
 
-		return $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Atomic increment.
+		return $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Atomic increment; caches are invalidated by the caller.
 			$wpdb->prepare(
 				// The table name is supplied by WordPress; count values use placeholders.
 				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
@@ -399,7 +399,7 @@ class AccessCounter {
 			return $this->acquire_file_lock( $lock_name );
 		}
 
-		$acquired = $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Per-link advisory lock.
+		$acquired = $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Per-link advisory lock; not a cacheable read.
 			$wpdb->prepare(
 				'SELECT GET_LOCK(%s, %d)',
 				$lock_name,
@@ -443,7 +443,7 @@ class AccessCounter {
 		if ( 'database' === $lock['type'] && isset( $lock['name'] ) ) {
 			global $wpdb;
 
-			$wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Release per-link advisory lock.
+			$wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Release per-link advisory lock; not a cacheable read.
 				$wpdb->prepare(
 					'SELECT RELEASE_LOCK(%s)',
 					$lock['name']
@@ -517,7 +517,7 @@ class AccessCounter {
 	private function get_count_meta_rows( $post_id ) {
 		global $wpdb;
 
-		return $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Read metadata rows.
+		return $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Reads live rows to mirror metadata actions during an atomic increment.
 			$wpdb->prepare(
 				// The table name is supplied by WordPress; values use placeholders.
 				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared

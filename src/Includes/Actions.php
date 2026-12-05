@@ -14,6 +14,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Handles the front-end redirect and click-count flow for cleanlinks.
+ *
+ * @since 1.0.0
+ */
 class Actions {
 	/**
 	 * Access-count collaborator.
@@ -54,7 +59,7 @@ class Actions {
 	 * @return void
 	 */
 	public function cleanlink_redirect_and_count() {
-		// Bailout if not a cleanlinks post type
+		// Bailout, if not a cleanlinks post type.
 		if ( ! is_singular( 'cleanlinks' ) ) {
 			return;
 		}
@@ -93,5 +98,4 @@ class Actions {
 	private function is_published_cleanlink( $post_id ) {
 		return 'cleanlinks' === get_post_type( $post_id ) && 'publish' === get_post_status( $post_id );
 	}
-
 }

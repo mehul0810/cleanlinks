@@ -7,7 +7,7 @@
  * @since 1.0.0
  */
 
- namespace MG\CleanLinks\Admin;
+namespace MG\CleanLinks\Admin;
 
 /**
  *  Bailout, if accessed directly.
@@ -97,7 +97,7 @@ class Export {
 	 * Export csv functionality
 	 */
 	public function export_csv() {
-		// Verify nonce
+		// Verify nonce.
 		if (
 			! isset( $_POST['cleanlinks_export_nonce'] ) ||
 			! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['cleanlinks_export_nonce'] ) ), 'cleanlinks_export' )
@@ -105,12 +105,12 @@ class Export {
 			wp_die( esc_html__( 'Security check failed.', 'cleanlinks' ), esc_html__( 'Error', 'cleanlinks' ), array( 'response' => 403 ) );
 		}
 
-		// Check permissions
+		// Check permissions.
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'You do not have permission.', 'cleanlinks' ), esc_html__( 'Error', 'cleanlinks' ), array( 'response' => 403 ) );
 		}
 
-		// Load WP_Filesystem
+		// Load WP_Filesystem.
 		if ( ! function_exists( 'request_filesystem_credentials' ) ) {
 			require_once ABSPATH . 'wp-admin/includes/file.php';
 		}
@@ -121,7 +121,7 @@ class Export {
 			wp_die( esc_html__( 'Filesystem API not available.', 'cleanlinks' ), esc_html__( 'Error', 'cleanlinks' ), array( 'response' => 500 ) );
 		}
 
-		// Write to temp file
+		// Write to temp file.
 		$tmp_file = wp_tempnam( 'export_cleanlink.csv' );
 		if ( ! $tmp_file ) {
 			wp_die( esc_html__( 'Could not create a temp file.', 'cleanlinks' ), esc_html__( 'Error', 'cleanlinks' ), array( 'response' => 500 ) );
@@ -265,6 +265,14 @@ class Export {
 		}
 	}
 
+	/**
+	 * Render the export admin page UI.
+	 *
+	 * @since 1.0.0
+	 * @access public
+	 *
+	 * @return void
+	 */
 	public function render_ui() {
 		?>
 		<div id="#poststuff">
@@ -278,7 +286,7 @@ class Export {
 						</div>
 						<div class="inside">
 							<p><?php esc_html_e( 'Using this tool, you can have a seamless experience to export your links to a CSV (Comma Separated Values) file with just a single click.', 'cleanlinks' ); ?></p>
-							<form method="post" id="export-form" action="<?php echo esc_url( admin_url( 'admin-post.php' ) );?>">
+							<form method="post" id="export-form" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 								<?php wp_nonce_field( 'cleanlinks_export', 'cleanlinks_export_nonce' ); ?>
 								<input type="hidden" name="action" value="cleanlinks_export">
 								<button type="submit" class="button button-primary"><?php esc_html_e( 'Export', 'cleanlinks' ); ?></button>
