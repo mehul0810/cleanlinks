@@ -1,16 +1,25 @@
 <?php
-/** Cleanup of current-site CleanLinks data. */
+/**
+ * Cleanup of current-site CleanLinks data.
+ *
+ * @package CleanLinks
+ */
 
 namespace MG\CleanLinks;
 
+/**
+ * Removes CleanLinks posts, taxonomy data and settings when the plugin is deleted.
+ *
+ * @since 1.1.0
+ */
 class Uninstall {
-	const BATCH_SIZE = 200;
+	const BATCH_SIZE      = 200;
 	const RECOVERY_OPTION = 'cleanlinks_uninstall_recovery';
 
 	/** Delete owned data or return the first incomplete stage. */
 	public static function run() {
 		$missing = new \stdClass();
-		if ( $missing !== get_option( self::RECOVERY_OPTION, $missing ) ) {
+		if ( get_option( self::RECOVERY_OPTION, $missing ) !== $missing ) {
 			return self::error( 'recovery_required', 0 );
 		}
 		if ( ! add_option( self::RECOVERY_OPTION, true, '', false ) || ! get_option( self::RECOVERY_OPTION ) ) {
@@ -18,7 +27,15 @@ class Uninstall {
 		}
 		$recovery = false;
 		if ( ! taxonomy_exists( 'cleanlinks_groups' ) ) {
-			$taxonomy = register_taxonomy( 'cleanlinks_groups', 'cleanlinks', array( 'public' => false, 'rewrite' => false, 'query_var' => false ) );
+			$taxonomy = register_taxonomy(
+				'cleanlinks_groups',
+				'cleanlinks',
+				array(
+					'public'    => false,
+					'rewrite'   => false,
+					'query_var' => false,
+				)
+			);
 			if ( is_wp_error( $taxonomy ) || false === $taxonomy ) {
 				return self::finish( self::error( 'taxonomy_registration', 0 ), false );
 			}
@@ -32,28 +49,39 @@ class Uninstall {
 			return self::finish( $result, false );
 		}
 		delete_option( 'cleanlinks_settings' );
-		$result = $missing === get_option( 'cleanlinks_settings', $missing ) ? true : self::error( 'settings', 0 );
+		$result = get_option( 'cleanlinks_settings', $missing ) === $missing ? true : self::error( 'settings', 0 );
 		return self::finish( $result, false );
 	}
 
-	/** Retain the marker only when post ownership was lost ambiguously. */
+	/**
+	 * Retain the marker only when post ownership was lost ambiguously.
+	 *
+	 * @param true|\WP_Error $result   Outcome of the cleanup so far.
+	 * @param bool           $recovery Whether an ambiguous post-ownership state was detected.
+	 * @return true|\WP_Error
+	 */
 	private static function finish( $result, $recovery ) {
 		if ( $recovery ) {
 			return $result;
 		}
 		delete_option( self::RECOVERY_OPTION );
 		$missing = new \stdClass();
-		return $missing === get_option( self::RECOVERY_OPTION, $missing ) ? $result : self::error( 'recovery_required', 0 );
+		return get_option( self::RECOVERY_OPTION, $missing ) === $missing ? $result : self::error( 'recovery_required', 0 );
 	}
 
-	/** Delete posts in bounded keyset batches, including all statuses. */
+	/**
+	 * Delete posts in bounded keyset batches, including all statuses.
+	 *
+	 * @param bool $recovery Set to true when a post could not be verified as deleted.
+	 * @return true|\WP_Error
+	 */
 	private static function posts( &$recovery ) {
 		global $wpdb;
 		$max = $wpdb->get_var( $wpdb->prepare( "SELECT MAX(ID) FROM {$wpdb->posts} WHERE post_type = %s", 'cleanlinks' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		if ( $wpdb->last_error ) {
 			return self::error( 'post_read', 0 );
 		}
-		$last = 0;
+		$last        = 0;
 		$first_error = null;
 		while ( $last < (int) $max ) {
 			$ids = $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type = %s AND ID > %d AND ID <= %d ORDER BY ID ASC LIMIT %d", 'cleanlinks', $last, $max, self::BATCH_SIZE ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
@@ -64,9 +92,9 @@ class Uninstall {
 				break;
 			}
 			foreach ( $ids as $id ) {
-				$last = (int) $id;
+				$last        = (int) $id;
 				$meta_failed = false;
-				$guard = static function ( $check, $post ) use ( $last, &$meta_failed ) {
+				$guard       = static function ( $check, $post ) use ( $last, &$meta_failed ) {
 					if ( null !== $check || (int) $post->ID !== $last ) {
 						return $check;
 					}
@@ -122,7 +150,7 @@ class Uninstall {
 		if ( $wpdb->last_error ) {
 			return self::error( 'term_read', 0 );
 		}
-		$last = 0;
+		$last        = 0;
 		$first_error = null;
 		while ( $last < (int) $max ) {
 			$rows = $wpdb->get_results( $wpdb->prepare( "SELECT tt.term_taxonomy_id, tt.term_id, t.term_id AS existing_term FROM {$wpdb->term_taxonomy} tt LEFT JOIN {$wpdb->terms} t ON t.term_id = tt.term_id WHERE tt.taxonomy = %s AND tt.term_taxonomy_id > %d AND tt.term_taxonomy_id <= %d ORDER BY tt.term_taxonomy_id ASC LIMIT %d", 'cleanlinks_groups', $last, $max, self::BATCH_SIZE ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
@@ -133,7 +161,7 @@ class Uninstall {
 				break;
 			}
 			foreach ( $rows as $row ) {
-				$last = (int) $row->term_taxonomy_id;
+				$last   = (int) $row->term_taxonomy_id;
 				$result = self::term( $row );
 				if ( is_wp_error( $result ) && null === $first_error ) {
 					$first_error = $result;
@@ -143,12 +171,17 @@ class Uninstall {
 		return $first_error ? $first_error : true;
 	}
 
-	/** Remove relationships and, only for an unshared term, metadata and base row. */
+	/**
+	 * Remove relationships and, only for an unshared term, metadata and base row.
+	 *
+	 * @param object $row Row with term_taxonomy_id, term_id and existing_term fields.
+	 * @return true|\WP_Error
+	 */
 	private static function term( $row ) {
 		global $wpdb;
-		$id = (int) $row->term_taxonomy_id;
+		$id      = (int) $row->term_taxonomy_id;
 		$term_id = (int) $row->term_id;
-		$owned = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->term_taxonomy} WHERE term_taxonomy_id = %d AND term_id = %d AND taxonomy = %s", $id, $term_id, 'cleanlinks_groups' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$owned   = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->term_taxonomy} WHERE term_taxonomy_id = %d AND term_id = %d AND taxonomy = %s", $id, $term_id, 'cleanlinks_groups' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		if ( $wpdb->last_error || 1 !== (int) $owned ) {
 			return self::error( 'term_read', $id );
 		}
@@ -168,7 +201,14 @@ class Uninstall {
 					$result = wp_remove_object_terms( $cursor, $term_id, 'cleanlinks_groups' );
 				} else {
 					// Shared legacy terms and missing base terms cannot be resolved by the term API.
-					$result = $wpdb->delete( $wpdb->term_relationships, array( 'object_id' => $cursor, 'term_taxonomy_id' => $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
+					// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Direct delete of plugin-owned relationship rows during uninstall; caches are cleared below.
+					$result = $wpdb->delete(
+						$wpdb->term_relationships,
+						array(
+							'object_id'        => $cursor,
+							'term_taxonomy_id' => $id,
+						)
+					);
 					wp_cache_delete( $cursor, 'cleanlinks_groups_relationships' );
 					wp_cache_set_terms_last_changed();
 				}
@@ -176,7 +216,8 @@ class Uninstall {
 					return self::error( 'term_relationships', $id );
 				}
 			}
-		} while ( count( $objects ) === self::BATCH_SIZE );
+			$objects_count = count( $objects );
+		} while ( self::BATCH_SIZE === $objects_count );
 		$remaining = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->term_relationships} WHERE term_taxonomy_id = %d", $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		if ( $wpdb->last_error || (int) $remaining ) {
 			return self::error( 'term_relationships', $id );
@@ -198,7 +239,8 @@ class Uninstall {
 						return self::error( 'term_metadata', $id );
 					}
 				}
-			} while ( count( $meta ) === self::BATCH_SIZE );
+				$meta_count = count( $meta );
+			} while ( self::BATCH_SIZE === $meta_count );
 			$remaining = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->termmeta} WHERE term_id = %d", $term_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 			if ( $wpdb->last_error || (int) $remaining ) {
 				return self::error( 'term_metadata', $id );
@@ -208,13 +250,27 @@ class Uninstall {
 				return self::error( 'term_base', $id );
 			}
 		}
-		$deleted = $wpdb->delete( $wpdb->term_taxonomy, array( 'term_taxonomy_id' => $id, 'term_id' => $term_id, 'taxonomy' => 'cleanlinks_groups' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Direct delete of the plugin-owned term_taxonomy row during uninstall; caches are cleared below.
+		$deleted = $wpdb->delete(
+			$wpdb->term_taxonomy,
+			array(
+				'term_taxonomy_id' => $id,
+				'term_id'          => $term_id,
+				'taxonomy'         => 'cleanlinks_groups',
+			)
+		);
 		clean_term_cache( $term_id, 'cleanlinks_groups' );
 		wp_cache_set_terms_last_changed();
 		return 1 === $deleted ? true : self::error( 'term_taxonomy', $id );
 	}
 
-	/** Return an actionable stage and identifier without database details. */
+	/**
+	 * Return an actionable stage and identifier without database details.
+	 *
+	 * @param string $stage Cleanup stage that failed.
+	 * @param int    $id    Item identifier associated with the failure.
+	 * @return \WP_Error
+	 */
 	private static function error( $stage, $id ) {
 		return new \WP_Error( 'cleanlinks_uninstall_incomplete', $stage, array( 'id' => (int) $id ) );
 	}

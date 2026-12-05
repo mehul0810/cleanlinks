@@ -1,7 +1,7 @@
 <?php
 /**
  * CleanLinks | Input Sanitizer.
-		 *
+ *
  * @package WordPress
  * @subpackage CleanLinks
  * @since 1.1.1

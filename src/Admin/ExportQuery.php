@@ -66,7 +66,7 @@ class ExportQuery {
 					'orderby'                => 'post__in',
 					'fields'                 => 'all',
 					'no_found_rows'          => true,
-					'cache_results'         => false,
+					'cache_results'          => false,
 					'update_post_meta_cache' => false,
 					'update_post_term_cache' => false,
 				)
@@ -131,6 +131,8 @@ class ExportQuery {
 	 * @param int $last_id Last yielded post ID.
 	 * @param int $max_id  Upper post ID snapshot bound.
 	 * @return array
+	 *
+	 * @throws ExportReadException When the keyset query fails and cannot be told apart from the final page.
 	 */
 	private function get_ids_after( $last_id, $max_id ) {
 		global $wpdb;
@@ -146,7 +148,7 @@ class ExportQuery {
 
 		$show_errors = $wpdb->suppress_errors( true );
 		try {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.PreparedSQL.NotPrepared -- Keyset pagination requires a bounded prepared ID query not available in WP_Query.
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- Keyset pagination requires a bounded prepared ID query not available in WP_Query; export reads must not be cached.
 			$ids = $wpdb->get_col( $sql );
 
 			// A failed query can return the same empty array as a successful final page.
