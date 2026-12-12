@@ -74,7 +74,9 @@ class Redirector {
 			// Preserve apostrophes in redirect URLs before WordPress strips them from Location.
 			$redirect = str_replace( "'", '%27', esc_url_raw( $redirect ) );
 
-			$redirected = wp_redirect( $redirect, 301 ); // phpcs:ignore WordPressVIPMinimum.Security.ExitAfterRedirect.NoExit -- The caller exits immediately after this method returns.
+			// External redirects are intentional, so wp_safe_redirect() is not used here. The destination has
+			// passed through the cleanlinks_urls_redirect_url filter, which can replace the saved value.
+			$redirected = wp_redirect( $redirect, 301 ); // phpcs:ignore WordPressVIPMinimum.Security.ExitAfterRedirect.NoExit, WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- External destinations are intentional; the caller exits immediately after this returns.
 
 			if ( $redirected && '1' === $nofollow ) {
 				// Preserve the crawl directive without sending a response body before redirect headers.

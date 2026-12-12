@@ -14,6 +14,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Provides static helper utilities shared across CleanLinks.
+ *
+ * @since 1.0.0
+ */
 class Helpers {
 	/**
 	 * Helps cleaning the input data. Prevents XSS.
