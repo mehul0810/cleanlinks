@@ -10,7 +10,7 @@ namespace MG\CleanLinks;
 /**
  * Removes CleanLinks posts, taxonomy data and settings when the plugin is deleted.
  *
- * @since 1.1.0
+ * @since 1.1.2
  */
 class Uninstall {
 	const BATCH_SIZE      = 200;
