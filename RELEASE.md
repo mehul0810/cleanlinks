@@ -4,9 +4,8 @@ CleanLinks is a WordPress.org plugin published under the `cleanlinks` slug. Keep
 
 ## Current Release Model
 
-- Production releases are GitHub releases/tags that trigger the WordPress.org deploy workflow.
 - The current default branch is `main`.
-- Latest known production line at the time this guide was added: `1.0.3`.
+- Check the [WordPress.org listing](https://wordpress.org/plugins/cleanlinks/) against the release tag and completed deployment before reporting availability.
 - Prerelease GitHub releases build a ZIP artifact but do not publish to WordPress.org.
 - Stable GitHub releases trigger `.github/workflows/deploy.yml`, which uses `10up/action-wordpress-plugin-deploy` with `SLUG=cleanlinks`.
 
@@ -55,6 +54,13 @@ The generated ZIP must include runtime plugin files such as `cleanlinks.php`, `c
 
 The repository package-json lint configuration extends the WordPress preset but requires `GPL-3.0-or-later` for this plugin. This resolves the preset's GPL-2.0-only valid-value rule without changing or weakening the GPLv3-or-later terms in plugin metadata.
 
+## Installed link checks
+
+1. Record the validated ZIP's SHA-256. On a disposable site, activate it and compare the active plugin files with the archive. Check the actual plugin directory because the local builder zips the staging directory's contents.
+2. Paste a synthetic destination accepted by WordPress, publish the link, reopen it and copy the branded URL. Include repeated parameters and encoded values such as `?item=one&item=two&value=%2F%2B`. Compare the stored destination and the first signed-out GET response with the original input. Expect a 301 and the exact `Location` with default filters. Do not follow the redirect.
+3. Check a separate published link with no destination for a 302 to `home_url()`. Verify a draft does not redirect to its destination or increment its count.
+4. On a second site, record a synthetic link's slug, destination, group, nofollow setting and count on the previous stable version. Replace the plugin through WordPress without deleting it. Confirm there is one active copy, compare the saved values before visiting the link, then repeat the redirect check on its original branded URL.
+
 ## GitHub Release Behavior
 
 - Draft or prerelease GitHub releases must not be treated as production.
@@ -65,7 +71,7 @@ The repository package-json lint configuration extends the WordPress preset but 
 ## Milestones
 
 - Milestones should represent active release trains and have due dates.
-- The open `1.0.0` milestone is stale launch-planning state: it has no open issues and predates the current `1.0.3` production line.
+- Treat the `1.0.0` milestone as historical launch planning. Verify its current status and outstanding issues before proposing changes.
 - Do not assign new work to `1.0.0` unless the owner explicitly reopens that release train.
 - Before closing, renaming, or superseding the old milestone, confirm the intended next release line and due date policy with the owner.
 
