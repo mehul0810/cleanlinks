@@ -216,14 +216,13 @@ class Actions {
 			return;
 		}
 
-		$count = Helpers::get_total_access_count( $post->ID );
+		$count = absint( Helpers::get_total_access_count( $post->ID ) );
 		?>
 		<div class="misc-pub-section cleanlinks--access-count">
 			<span class="dashicons dashicons-external"></span>
 			<?php esc_html_e( 'Viewed:', 'cleanlinks' ); ?>
 			<span class="cleanlinks--view-times">
 				<?php
-				$count = (int) $count;
 				printf(
 					/* translators: %s: number of times the link has been viewed. */
 					esc_html( _n( '%s time', '%s times', $count, 'cleanlinks' ) ),
