@@ -49,6 +49,7 @@ phpunit.xml
 phpunit.xml.dist
 CHANGELOG.md
 AGENTS.md
+DESIGN.md
 RELEASE.md
 README.md
 readme.md
