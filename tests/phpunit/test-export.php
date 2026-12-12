@@ -11,12 +11,84 @@ namespace MG\CleanLinks\Tests;
 
 use MG\CleanLinks\Admin\ExportCsvSerializer;
 use MG\CleanLinks\Admin\ExportQuery;
+use MG\CleanLinks\Admin\ExportReadException;
 use WP_UnitTestCase;
 
 /**
  * Tests for export composition seams.
  */
 class Test_Export extends WP_UnitTestCase {
+	/**
+	 * Ordinary term queries and the dedicated CSV query retain CleanLinks data.
+	 *
+	 * @return void
+	 */
+	public function test_general_wxr_filter_preserves_ordinary_terms_and_csv_rows() {
+		register_taxonomy( 'proof_export_groups', 'post' );
+		$group = wp_insert_term( 'Private client group', 'cleanlinks_groups' );
+		$other = wp_insert_term( 'Public proof group', 'proof_export_groups' );
+		$this->assertNotWPError( $group );
+		$this->assertNotWPError( $other );
+
+		$link_id = $this->factory->post->create(
+			array(
+				'post_type'   => 'cleanlinks',
+				'post_status' => 'publish',
+			)
+		);
+		$taxonomies = array( 'cleanlinks_groups', 'proof_export_groups' );
+		$terms      = get_terms( array( 'taxonomy' => $taxonomies, 'hide_empty' => false ) );
+		$this->assertCount( 2, $terms );
+		$this->assertContains( $link_id, wp_list_pluck( ( new ExportQuery() )->get_rows(), 0 ) );
+	}
+
+	/**
+	 * The generated WXR omits CleanLinks data but retains unrelated taxonomy terms.
+	 *
+	 * @return void
+	 */
+	public function test_wordpress_all_content_wxr_omits_cleanlinks_groups() {
+		require_once ABSPATH . 'wp-admin/includes/export.php';
+
+		register_taxonomy( 'proof_export_groups', 'post' );
+		wp_insert_term( 'Private client group', 'cleanlinks_groups' );
+		wp_insert_term( 'Public proof group', 'proof_export_groups' );
+		$this->factory->post->create(
+			array(
+				'post_type'   => 'cleanlinks',
+				'post_status' => 'publish',
+				'post_title'  => 'Private link title',
+			)
+		);
+
+		$this->assertFalse( is_admin() );
+		$id_name_args = array( 'taxonomy' => 'cleanlinks_groups', 'hide_empty' => false, 'fields' => 'id=>name' );
+		$expected_names = get_terms( $id_name_args );
+		$names_in_export = null;
+		$intervening_query = static function ( $filename ) use ( $id_name_args, &$names_in_export ) {
+			get_terms( array( 'taxonomy' => 'cleanlinks_groups', 'hide_empty' => false ) );
+			get_terms( array( 'taxonomy' => 'cleanlinks_groups', 'hide_empty' => false, 'fields' => 'ids' ) );
+			$names_in_export = get_terms( $id_name_args );
+			return $filename;
+		};
+		add_filter( 'export_wp_filename', $intervening_query );
+		ob_start();
+		try {
+			// The WordPress test bootstrap prints before export_wp() sends headers.
+			@export_wp( array( 'content' => 'all' ) );
+			$wxr = ob_get_contents();
+		} finally {
+			ob_end_clean();
+			remove_filter( 'export_wp_filename', $intervening_query );
+		}
+
+		$this->assertStringNotContainsString( 'Private client group', $wxr );
+		$this->assertStringNotContainsString( 'Private link title', $wxr );
+		$this->assertStringContainsString( 'Public proof group', $wxr );
+		$this->assertSame( $expected_names, $names_in_export );
+		$this->assertCount( 1, get_terms( array( 'taxonomy' => 'cleanlinks_groups', 'hide_empty' => false ) ) );
+	}
+
 	/**
 	 * CSV serialization preserves the public export schema and escaping.
 	 *
@@ -120,6 +192,48 @@ class Test_Export extends WP_UnitTestCase {
 		sort( $exported_ids );
 		$this->assertSame( $post_ids, $exported_ids );
 		$this->assertLessThan( 20, $query_count );
+	}
+
+	/**
+	 * A failed second keyset query is not reported as a complete export.
+	 *
+	 * @return void
+	 */
+	public function test_export_reports_database_failure_after_first_page() {
+		global $wpdb;
+
+		$this->factory->post->create_many(
+			ExportQuery::PAGE_SIZE + 1,
+			array(
+				'post_type'   => 'cleanlinks',
+				'post_status' => 'publish',
+			)
+		);
+
+		$batch_reads = 0;
+		$seen        = 0;
+		$fail_second = static function ( $sql ) use ( &$batch_reads, $wpdb ) {
+			$prefix = "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'cleanlinks' AND post_status = 'publish' AND ID > ";
+			if ( str_starts_with( $sql, $prefix ) && 2 === ++$batch_reads ) {
+				return "SELECT cleanlinks_fixture_missing_column FROM {$wpdb->posts}";
+			}
+
+			return $sql;
+		};
+		$previous = $wpdb->suppress_errors();
+		add_filter( 'query', $fail_second );
+		try {
+			foreach ( ( new ExportQuery() )->iterate_rows() as $row ) {
+				++$seen;
+			}
+			$this->fail( 'A failed batch must not be treated as end-of-data.' );
+		} catch ( ExportReadException $exception ) {
+			$this->assertSame( ExportQuery::PAGE_SIZE, $seen );
+			$this->assertSame( 2, $batch_reads );
+		} finally {
+			remove_filter( 'query', $fail_second );
+			$wpdb->suppress_errors( $previous );
+		}
 	}
 
 	/**

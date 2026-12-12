@@ -59,6 +59,38 @@ class Export {
 	 */
 	public function register_hooks() {
 		add_action( 'admin_post_cleanlinks_export', array( $this, 'export_csv' ) );
+		add_filter( 'get_terms', array( $this, 'filter_wxr_terms' ), 10, 2 );
+	}
+
+	/**
+	 * Hide CleanLinks groups only while the core WXR exporter is running.
+	 *
+	 * @param array $terms      Terms returned by WordPress.
+	 * @param array $taxonomies Queried taxonomies.
+	 * @return array
+	 */
+	public function filter_wxr_terms( $terms, $taxonomies ) {
+		if ( ! in_array( 'cleanlinks_groups', (array) $taxonomies, true ) ) {
+			return $terms;
+		}
+
+		$in_wxr_export = false;
+		foreach ( debug_backtrace( DEBUG_BACKTRACE_IGNORE_ARGS ) as $frame ) {
+			if ( 'export_wp' === $frame['function'] && empty( $frame['class'] ) ) {
+				$in_wxr_export = true;
+				break;
+			}
+		}
+		if ( ! $in_wxr_export ) {
+			return $terms;
+		}
+
+		return array_filter(
+			$terms,
+			static function ( $term ) {
+				return ! $term instanceof \WP_Term || 'cleanlinks_groups' !== $term->taxonomy;
+			}
+		);
 	}
 
 	/**
@@ -129,6 +161,7 @@ class Export {
 
 		$write_succeeded = true;
 		$stream_complete = false;
+		$read_failed     = false;
 		try {
 			$write_succeeded = $this->write_file_contents( $file_handle, $this->serializer->serialize_header() );
 			$rows            = $this->query->iterate_rows();
@@ -152,12 +185,18 @@ class Export {
 			}
 
 			$stream_complete = true;
+		} catch ( ExportReadException $exception ) {
+			$read_failed = true;
 		} finally {
 			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations -- Close the local temporary stream opened above.
 			fclose( $file_handle );
 			if ( ! $stream_complete || ! $write_succeeded ) {
 				$this->cleanup_temp_file( $tmp_file, $wp_filesystem );
 			}
+		}
+
+		if ( $read_failed ) {
+			wp_die( esc_html__( 'Could not read all links for the CSV export. Please try again.', 'cleanlinks' ), esc_html__( 'Error', 'cleanlinks' ), array( 'response' => 500 ) );
 		}
 
 		if ( ! $write_succeeded ) {

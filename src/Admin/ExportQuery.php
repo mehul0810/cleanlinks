@@ -144,8 +144,20 @@ class ExportQuery {
 			self::PAGE_SIZE
 		);
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.PreparedSQL.NotPrepared -- Keyset pagination requires a bounded prepared ID query not available in WP_Query.
-		return array_map( 'intval', $wpdb->get_col( $sql ) );
+		$show_errors = $wpdb->suppress_errors( true );
+		try {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.PreparedSQL.NotPrepared -- Keyset pagination requires a bounded prepared ID query not available in WP_Query.
+			$ids = $wpdb->get_col( $sql );
+
+			// A failed query can return the same empty array as a successful final page.
+			if ( '' !== $wpdb->last_error ) {
+				throw new ExportReadException();
+			}
+		} finally {
+			$wpdb->suppress_errors( $show_errors );
+		}
+
+		return array_map( 'intval', $ids );
 	}
 
 	/**
