@@ -1,7 +1,7 @@
 # CleanLinks 1.2 management design contract
 
 Status: proposed; visual and information-architecture approval pending (#74).
-Baseline: candidate/1.1.2-integrated, 4275febd509a3944d86f5bd3fa54678724b3bda7. Historical develop prototypes are not the implementation baseline.
+Baseline: release/1.2.0 at 741dc6389bd6d685a5854c00fdad577d67483208. The [shared command contract](docs/1.2/114-foundation.md) describes the available backend, not a completed management interface.
 
 ## Product direction
 
@@ -13,7 +13,7 @@ Prefer WordPress system typography, native control sizes, restrained blue primar
 
 | Control or information | Current source / command boundary |
 | --- | --- |
-| Title, ID, slug, status, author | cleanlinks CPT via PostTypeRegistrar; future #114 commands |
+| Title, ID, slug, status | cleanlinks CPT via PostTypeRegistrar; LinkCommands reads and writes saved state |
 | Saved short URL / Copy | WordPress get_permalink; never an unsaved slug |
 | Destination | cleanlink_redirect_url; UrlValidator and LinkMetadataCommand |
 | Nofollow | cleanlink_redirect_nofollow; existing X-Robots-Tag behavior |
@@ -21,7 +21,7 @@ Prefer WordPress system typography, native control sizes, restrained blue primar
 | Redirect | Existing Redirector; fixed default behavior, no new selector |
 | Group membership | cleanlinks_groups taxonomy; TaxoNomy |
 | Export | Admin/Export, ExportQuery and ExportCsvSerializer; published links only, manage_options |
-| Bulk preview / results | New #53 + #114 contracts; absent from current candidate |
+| Bulk preview / results | #53 owns parsing and zero-write preview. LinkCommands::execute_rows saves 1-50 rows per request and returns individual outcomes. |
 
 Do not show time series, recent clicks, health, unique clicks, 30-day totals, UTM builders or analytics export. Historical concept requests for these surfaces are superseded by the updated issues.
 
@@ -40,16 +40,16 @@ Do not show time series, recent clicks, health, unique clicks, 30-day totals, UT
 
 ## Permissions, feedback and accessibility
 
-Use current CPT post capabilities and object-level edit_post checks. Publish controls require publish_posts. Group assignment checks taxonomy assign_terms; group administration checks manage_categories. Export retains manage_options. Hiding controls is only presentation: server authorization is authoritative.
+Use current CPT create_posts and object-level edit_post checks. Published and private status choices require publish_posts. Group assignment checks taxonomy assign_terms; group administration checks manage_categories. Export retains manage_options. Hiding controls is only presentation: server authorization is authoritative.
+
+Keep search, filters and pagination when returning from an edit. Show the number of selected rows before a bulk action, confirm destructive actions and report partial successes. Keep the existing editor reachable where commands are unavailable. Never silently retry an uncertain save through the legacy editor.
+
+After a save, show the persisted status and place Copy short URL beside the confirmed published URL. Drafts are not public redirects. Retry unchanged requests with the same key; reconcile an uncertain expired request before creating another link. On stale edits, preserve input and offer to compare it with the saved record.
 
 Show field errors next to their controls and link them from a focusable error summary. Preserve typed values after validation or session failure. Announce persisted success, copying, progress and failures through appropriate live regions. Label every input; use semantic buttons, tables and headings. Status must be readable without color. Maintain visible keyboard focus and logical order. Unsaved navigation offers stay/leave; saved URL changes require explicit confirmation explaining that shared links can break.
 
 Desktop review target: 1440 x 1024. Narrow review target: 390 x 844. Subsequent #55/#56 proof must include 320px reflow, 200% zoom, long destination/slug/group names, empty/error/busy/success states, keyboard-only use, focus restoration and screen-reader feedback.
 
-## Reference receipt and approval gate
+## Design approval
 
-Inspected existing admin screenshot /private/tmp/cleanlinks-ui-desktop-proof.png (1280 x 800). It shows the legacy CPT edit surface, short URL/copy, destination, nofollow, lifetime clicks, Publish and Groups. This is existing-state evidence, not a newly generated 1.2 mockup or final-head UI proof.
-
-The four historical clipboard concepts linked in #74 are absent at their recorded paths. No persistent Product Design context exists. Approval to continue visual ideation from the current screenshot/source has been requested; it has not been inferred. Next deliverable: three independent WordPress-native visual directions for the representative creation flow, then the selected desktop/narrow screen packet. No production UI, navigation, copy or CSS implementation until owner approval.
-
-This contract starts #74; it does not complete its mockup or approval acceptance criteria. Backend #114 may continue independently. Final upgrade/redirect/package proof remains #116, including actual HTTP Location evidence rather than redirect-hook-only assertions.
+Before changing production UI, navigation, copy or CSS, present desktop and narrow mockups for the surfaces above and obtain owner approval of the layout, navigation and copy (#74). This proposal does not constitute approval. Upgrade, package and HTTP redirect verification remain separate (#116).
