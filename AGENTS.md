@@ -4,7 +4,7 @@ Use this file as the repo-local source of truth for Codex and other agentic main
 
 ## Source Of Truth
 
-- Verify the production line against the latest published stable GitHub release and its tag. Check the WordPress.org listing and deploy result separately before claiming WordPress.org availability; a branch or candidate ZIP alone does not prove publication.
+- Check the [official WordPress.org listing](https://wordpress.org/plugins/cleanlinks/) for the version available to users. Compare it with the latest stable [GitHub release](https://github.com/mehul0810/cleanlinks/releases), its tag and the deploy result. Report any discrepancy before relying on a version for upgrade tests.
 - WordPress.org slug: `cleanlinks`.
 - Default branch: `main`.
 - Local development site may be `development.wp.local`, but branch, issue, release, and milestone decisions must be verified from GitHub and this repo before changes.
@@ -27,6 +27,9 @@ Use this file as the repo-local source of truth for Codex and other agentic main
 
 ## Validation
 
+- Trace destination saves through `src/Includes/LinkMetaSaver.php` and `src/Includes/UrlValidator.php`. An empty field leaves the prior destination intact. Use a separate link with no stored destination for fallback tests.
+- `src/Includes/Actions.php` checks the published `cleanlinks` post before calling `AccessCounter` and `Redirector`. An anonymous GET can change the counter. Use synthetic links and compare the count before and after a single request.
+- For ZIP replacement and redirect checks, follow the [release guide](RELEASE.md). Record editor actions separately from HTTP results.
 - PHP syntax for touched PHP files: `php -l path/to/file.php`.
 - PHP lint: `composer lint`.
 - PHP coding standards: `composer check-cs`.
